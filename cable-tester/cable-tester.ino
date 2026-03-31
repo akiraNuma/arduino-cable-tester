@@ -13,25 +13,28 @@
 //
 // Hardware:
 //   - Button on BUTTON_PIN (pull-up, active LOW)
-//   - Green LED on LED_PIN (steady = pass, blink = fail)
+//   - LED on LED_PIN (steady = pass, blink = fail)
 //   - TX pins and RX pins as configured below
 // =============================================================
 
 // --------------- Configuration ---------------
 
-// Number of wires in the cable to test
+// Number of wires in the cable to test (1-5)
 const int NUM_WIRES = 3;
 
-// TX pins: connect to one end of the cable (connector A)
-const int TX_PINS[NUM_WIRES] = { 2, 3, 4 };
-
-// RX pins: connect to the other end of the cable (connector B)
-// These pins use INPUT_PULLDOWN (or external pull-down resistors)
-const int RX_PINS[NUM_WIRES] = { 7, 8, 9 };
+// All 5 connector pins are pre-defined.
+// Only the first NUM_WIRES pins are used.
+//   Wire 1: TX=D2, RX=D7
+//   Wire 2: TX=D3, RX=D8
+//   Wire 3: TX=D4, RX=D9
+//   Wire 4: TX=D5, RX=A0
+//   Wire 5: TX=D6, RX=A1
+const int TX_PINS[5] = { 2, 3, 4, 5, 6 };
+const int RX_PINS[5] = { 7, 8, 9, A0, A1 };
 
 // UI pins
 const int BUTTON_PIN = 12;   // Test trigger button (active LOW, internal pull-up)
-const int LED_PIN    = 10;   // Green LED (steady = pass, blink = fail)
+const int LED_PIN    = 10;   // LED (steady = pass, blink = fail)
 
 // Delay between each wire test (ms) - allows signal to settle
 const int TEST_DELAY_MS = 10;

@@ -1,47 +1,87 @@
+**[日本語版](README.ja.md)**
+
 # Arduino Cable Continuity Tester
 
-Generic N-wire cable continuity tester built with Arduino. Tests each wire for continuity and detects shorts between wires.
+A generic cable continuity tester built with Arduino Uno.
+Automatically checks each wire for continuity and detects shorts between wires.
 
-Originally designed for testing 3-wire servo cables, but configurable for any wire count.
+---
 
-## Features
+## What It Does
 
-- Configurable wire count (`NUM_WIRES`)
-- Continuity check for each wire
-- Short circuit detection between all wire pairs
-- Button-triggered test with debounce
-- Green LED for pass/fail indication (steady = pass, blink = fail)
-- Detailed results via Serial Monitor
+- Test 1 to 5 wire cables (just change one constant)
+- **Continuity check** for each wire (is it broken?)
+- **Short detection** across all wire pairs (are two wires touching?)
+- Press a button to start the test
+- LED shows the result (**steady** = pass / **blink** = fail)
+- Detailed log via Serial Monitor
+
+---
+
+## Changing the Wire Count
+
+Change **`NUM_WIRES`** at the top of `cable-tester.ino` — that's it.
+All pin mappings are pre-defined for up to 5 wires, so no other changes are needed.
+
+```cpp
+// Default: 3-wire cable (e.g. servo cable)
+const int NUM_WIRES = 3;
+
+// Testing a 5-wire cable? Just change it to 5
+const int NUM_WIRES = 5;
+```
+
+---
+
+## Pin Assignments
+
+### Cable Connections (all 5 pre-defined)
+
+| Wire | TX Pin (Connector A) | RX Pin (Connector B) |
+|------|---------------------|---------------------|
+| Wire 1 | D2 | D7 |
+| Wire 2 | D3 | D8 |
+| Wire 3 | D4 | D9 |
+| Wire 4 | D5 | A0 |
+| Wire 5 | D6 | A1 |
+
+If `NUM_WIRES = 3`, only Wire 1–3 are used. Wire 4 and 5 pins are ignored.
+
+> A0 and A1 can be used as digital inputs on Arduino Uno.
+
+### UI
+
+| Component | Pin | Connection |
+|-----------|-----|------------|
+| Test Button | D12 | Other leg to GND (uses internal pull-up) |
+| LED | D10 | Via 220Ω resistor to GND |
+
+---
 
 ## How It Works
 
 ```
 Connector A (TX)          Cable           Connector B (RX)
-  Pin 2  ──────────────── Wire 1 ────────────── Pin 7
-  Pin 3  ──────────────── Wire 2 ────────────── Pin 8
-  Pin 4  ──────────────── Wire 3 ────────────── Pin 9
+  D2  ──────────────────── Wire 1 ────────────── D7
+  D3  ──────────────────── Wire 2 ────────────── D8
+  D4  ──────────────────── Wire 3 ────────────── D9
+  D5  ──────────────────── Wire 4 ────────────── A0
+  D6  ──────────────────── Wire 5 ────────────── A1
 ```
 
-1. Each TX pin is driven HIGH one at a time
+1. Each TX pin is driven **HIGH one at a time**
 2. The corresponding RX pin should read HIGH → **continuity OK**
 3. All other RX pins should read LOW → **no short**
-4. If any check fails, the cable is flagged as defective
+4. If any check fails → **cable defective**
 
-## Wiring
+---
 
-### Cable Connectors
-
-| Signal | TX Pin (Connector A) | RX Pin (Connector B) |
-|--------|---------------------|---------------------|
-| Wire 1 | D2 | D7 |
-| Wire 2 | D3 | D8 |
-| Wire 3 | D4 | D9 |
-
-Add more rows and update `NUM_WIRES`, `TX_PINS[]`, `RX_PINS[]` for more wires.
+## Wiring Notes
 
 ### RX Pull-Down Resistors
 
-Each RX pin needs a **10kΩ pull-down resistor** to GND. This ensures the pin reads LOW when there is no connection.
+Each RX pin in use needs a **10kΩ pull-down resistor** to GND.
+This ensures the pin reads LOW when there is no connection.
 
 ```
 RX Pin ──┬── to connector
@@ -51,14 +91,11 @@ RX Pin ──┬── to connector
         GND
 ```
 
-### UI Components
+> Example: 3-wire test → resistors on D7, D8, D9. 5-wire test → also on A0, A1.
 
-| Component | Pin | Notes |
-|-----------|-----|-------|
-| Test Button | D12 | Momentary push button to GND (uses internal pull-up) |
-| Green LED | D10 | With 220Ω resistor to GND |
+---
 
-### Full Schematic
+## Schematic
 
 ```mermaid
 graph LR
@@ -66,9 +103,13 @@ graph LR
         D2[D2 - TX1]
         D3[D3 - TX2]
         D4[D4 - TX3]
+        D5[D5 - TX4]
+        D6[D6 - TX5]
         D7[D7 - RX1]
         D8[D8 - RX2]
         D9[D9 - RX3]
+        DA0[A0 - RX4]
+        DA1[A1 - RX5]
         D10[D10]
         D12[D12]
     end
@@ -77,64 +118,59 @@ graph LR
         A1[Pin 1]
         A2[Pin 2]
         A3[Pin 3]
+        A4[Pin 4]
+        A5[Pin 5]
     end
 
     subgraph Cable Under Test
         W1[Wire 1]
         W2[Wire 2]
         W3[Wire 3]
+        W4[Wire 4]
+        W5[Wire 5]
     end
 
     subgraph Connector B
         B1[Pin 1]
         B2[Pin 2]
         B3[Pin 3]
+        B4[Pin 4]
+        B5[Pin 5]
     end
 
     D2 --> A1
     D3 --> A2
     D4 --> A3
+    D5 --> A4
+    D6 --> A5
 
     A1 -.- W1 -.- B1
     A2 -.- W2 -.- B2
     A3 -.- W3 -.- B3
+    A4 -.- W4 -.- B4
+    A5 -.- W5 -.- B5
 
     B1 --> D7
     B2 --> D8
     B3 --> D9
+    B4 --> DA0
+    B5 --> DA1
 
     D7 --- R1[10kΩ] --- GND1[GND]
     D8 --- R2[10kΩ] --- GND1
     D9 --- R3[10kΩ] --- GND1
+    DA0 --- R4[10kΩ] --- GND1
+    DA1 --- R5[10kΩ] --- GND1
 
-    D10 --- R4[220Ω] --- LED_G[🟢 Green LED] --- GND2[GND]
+    D10 --- R6[220Ω] --- LED[LED] --- GND2[GND]
     D12 --- BTN[Button] --- GND2
 ```
 
-## Configuration
+---
 
-Edit the top of `cable-tester.ino`:
+## Serial Output Examples
 
-```cpp
-// Number of wires
-const int NUM_WIRES = 3;
-
-// TX pins (output side - Connector A)
-const int TX_PINS[NUM_WIRES] = { 2, 3, 4 };
-
-// RX pins (input side - Connector B)
-const int RX_PINS[NUM_WIRES] = { 7, 8, 9 };
-```
-
-### Example: 5-wire cable
-
-```cpp
-const int NUM_WIRES = 5;
-const int TX_PINS[NUM_WIRES] = { 2, 3, 4, 5, 6 };
-const int RX_PINS[NUM_WIRES] = { 7, 8, 9, A0, A1 };
-```
-
-## Serial Output Example
+### Pass (3-wire)
 
 ```
 ========================================
@@ -154,7 +190,7 @@ Starting cable test...
 ----------------------------------------
 ```
 
-### Failure example
+### Fail
 
 ```
 ----------------------------------------
@@ -169,16 +205,22 @@ Starting cable test...
 ----------------------------------------
 ```
 
+---
+
 ## Parts List
 
-- Arduino Uno (or compatible)
-- 2x cable connectors (matching your cable)
-- 3x 10kΩ resistors (pull-down for RX pins)
-- 1x 220Ω resistor (for LED)
-- 1x Green LED
-- 1x Momentary push button
-- Breadboard or perfboard
-- Hookup wire
+| Part | Qty | Notes |
+|------|-----|-------|
+| Arduino Uno (or compatible) | 1 | |
+| Cable connectors | 2 | Matching your cable |
+| 10kΩ resistors | `NUM_WIRES` | RX pull-down |
+| 220Ω resistor | 1 | For LED |
+| LED | 1 | Any color |
+| Momentary push button | 1 | |
+| Breadboard or perfboard | 1 | |
+| Hookup wire | as needed | |
+
+---
 
 ## License
 
