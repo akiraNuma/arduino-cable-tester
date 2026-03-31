@@ -13,8 +13,7 @@
 //
 // Hardware:
 //   - Button on BUTTON_PIN (pull-up, active LOW)
-//   - Green LED on LED_OK_PIN (pass)
-//   - Red LED on LED_NG_PIN (fail)
+//   - Green LED on LED_PIN (steady = pass, blink = fail)
 //   - TX pins and RX pins as configured below
 // =============================================================
 
@@ -32,8 +31,7 @@ const int RX_PINS[NUM_WIRES] = { 7, 8, 9 };
 
 // UI pins
 const int BUTTON_PIN = 12;   // Test trigger button (active LOW, internal pull-up)
-const int LED_OK_PIN = 10;   // Green LED
-const int LED_NG_PIN = 11;   // Red LED
+const int LED_PIN    = 10;   // Green LED (steady = pass, blink = fail)
 
 // Delay between each wire test (ms) - allows signal to settle
 const int TEST_DELAY_MS = 10;
@@ -55,8 +53,7 @@ void setup() {
 
   // UI pins
   pinMode(BUTTON_PIN, INPUT_PULLUP);
-  pinMode(LED_OK_PIN, OUTPUT);
-  pinMode(LED_NG_PIN, OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
 
   // TX pins as output, initially LOW
   for (int i = 0; i < NUM_WIRES; i++) {
@@ -69,9 +66,8 @@ void setup() {
     pinMode(RX_PINS[i], INPUT);
   }
 
-  // Turn off LEDs
-  digitalWrite(LED_OK_PIN, LOW);
-  digitalWrite(LED_NG_PIN, LOW);
+  // Turn off LED
+  digitalWrite(LED_PIN, LOW);
 
   Serial.println(F("========================================"));
   Serial.println(F("  Arduino Cable Continuity Tester"));
@@ -114,9 +110,8 @@ void runTest() {
   Serial.println(F("Starting cable test..."));
   Serial.println();
 
-  // Turn off result LEDs
-  digitalWrite(LED_OK_PIN, LOW);
-  digitalWrite(LED_NG_PIN, LOW);
+  // Turn off LED
+  digitalWrite(LED_PIN, LOW);
 
   bool allPass = true;
   int openCount = 0;    // Wires with no continuity
@@ -166,7 +161,7 @@ void runTest() {
   Serial.println();
   if (allPass) {
     Serial.println(F("  >>> PASS: All wires OK, no shorts <<<"));
-    digitalWrite(LED_OK_PIN, HIGH);
+    digitalWrite(LED_PIN, HIGH);
   } else {
     Serial.print(F("  >>> FAIL: "));
     if (openCount > 0) {
@@ -181,14 +176,21 @@ void runTest() {
       Serial.print(F(" short(s)"));
     }
     Serial.println(F(" <<<"));
-    digitalWrite(LED_NG_PIN, HIGH);
+    // Blink LED to indicate failure
+    for (int i = 0; i < 6; i++) {
+      digitalWrite(LED_PIN, HIGH);
+      delay(250);
+      digitalWrite(LED_PIN, LOW);
+      delay(250);
+    }
   }
 
   Serial.println(F("----------------------------------------"));
   Serial.println();
 
-  // Show result for a while, then turn off
-  delay(RESULT_DISPLAY_MS);
-  digitalWrite(LED_OK_PIN, LOW);
-  digitalWrite(LED_NG_PIN, LOW);
+  if (allPass) {
+    // Show steady LED for a while, then turn off
+    delay(RESULT_DISPLAY_MS);
+    digitalWrite(LED_PIN, LOW);
+  }
 }

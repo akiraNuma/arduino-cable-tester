@@ -10,7 +10,7 @@ Originally designed for testing 3-wire servo cables, but configurable for any wi
 - Continuity check for each wire
 - Short circuit detection between all wire pairs
 - Button-triggered test with debounce
-- Green/Red LED for pass/fail indication
+- Green LED for pass/fail indication (steady = pass, blink = fail)
 - Detailed results via Serial Monitor
 
 ## How It Works
@@ -57,7 +57,6 @@ RX Pin ──┬── to connector
 |-----------|-----|-------|
 | Test Button | D12 | Momentary push button to GND (uses internal pull-up) |
 | Green LED | D10 | With 220Ω resistor to GND |
-| Red LED | D11 | With 220Ω resistor to GND |
 
 ### Full Schematic
 
@@ -71,7 +70,6 @@ graph LR
         D8[D8 - RX2]
         D9[D9 - RX3]
         D10[D10]
-        D11[D11]
         D12[D12]
     end
 
@@ -110,7 +108,6 @@ graph LR
     D9 --- R3[10kΩ] --- GND1
 
     D10 --- R4[220Ω] --- LED_G[🟢 Green LED] --- GND2[GND]
-    D11 --- R5[220Ω] --- LED_R[🔴 Red LED] --- GND2
     D12 --- BTN[Button] --- GND2
 ```
 
@@ -177,9 +174,8 @@ Starting cable test...
 - Arduino Uno (or compatible)
 - 2x cable connectors (matching your cable)
 - 3x 10kΩ resistors (pull-down for RX pins)
-- 2x 220Ω resistors (for LEDs)
+- 1x 220Ω resistor (for LED)
 - 1x Green LED
-- 1x Red LED
 - 1x Momentary push button
 - Breadboard or perfboard
 - Hookup wire
