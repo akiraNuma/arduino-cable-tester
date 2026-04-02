@@ -5,6 +5,8 @@
 A generic cable continuity tester built with Arduino Uno.
 Automatically checks each wire for continuity and detects shorts between wires.
 
+![Cable Tester Overview](images/cable-tester-overview.jpg)
+
 ---
 
 ## What It Does
@@ -13,7 +15,7 @@ Automatically checks each wire for continuity and detects shorts between wires.
 - **Continuity check** for each wire (is it broken?)
 - **Short detection** across all wire pairs (are two wires touching?)
 - Press a button to start the test
-- LED shows the result (**steady** = pass / **blink** = fail)
+- LED shows the result (pass: **steady on for 3s** / fail: **blinks 6 times**)
 - Detailed log via Serial Monitor
 
 ---
